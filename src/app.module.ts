@@ -9,6 +9,8 @@ import { EventsModule } from './events/events.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { BullModule } from '@nestjs/bullmq';
 import { PaymentsModule } from './payments/payments.module.js';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -29,9 +31,22 @@ import { PaymentsModule } from './payments/payments.module.js';
         }
       })
     }),
-    PaymentsModule
+    PaymentsModule,
+    ThrottlerModule.forRoot([
+      {
+        ttl:60000, //Time window: 1 minute
+        limit:60, // default max 60 request / minute for each ip
+        skipIf:()=> process.env.NODE_ENV === "test"
+      }
+    ])
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide:APP_GUARD,
+      useClass:ThrottlerGuard
+    }
+  ],
 })
 export class AppModule {}

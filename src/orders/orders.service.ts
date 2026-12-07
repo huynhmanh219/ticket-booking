@@ -128,7 +128,7 @@ export class OrdersService {
         await this.ordersQueue.add("expire-order",
             {orderId:order.id},
             {
-                delay:10*1000,
+                delay:60*60*10*1000,
                 jobId:`expire-order-${order.id}`,
                 removeOnComplete:true,
                 removeOnFail:100

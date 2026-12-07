@@ -16,6 +16,45 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    
+  redis:
+    image: redis:7-alpine
+    container_name: ticket_booking_redis
+    restart: unless-stopped
+    ports:
+      - "6381:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  
+  api:
+    build: .
+    container_name: ticket_booking_api
+    restart: unless-stopped
+    ports: 
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: 3001
+      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/ticket_booking?schema=public"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_ACCESS_SECRET: key_access
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_SECRET: key_refresh
+      JWT_REFRESH_EXPIRES_IN: 7d
+      PAYMENT_WEBHOOK_SECRET: webhook_secret
+
 
 volumes:
   pgdata:
+  redisdata:

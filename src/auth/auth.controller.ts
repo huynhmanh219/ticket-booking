@@ -9,6 +9,7 @@ import { RoleGuard } from './guards/roles.guards.js';
 import { Roles } from './decorators/roles.decorator.js';
 import { Role } from '@prisma/client';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 
 
 @ApiTags("Auth")
@@ -21,6 +22,7 @@ export class AuthController {
         return this.authService.register(dto);
     }
 
+    @Throttle({default:{limit:5,ttl:60000}})
     @Post('login')
     @HttpCode(HttpStatus.OK)
     login(@Body() dto:LoginDto){

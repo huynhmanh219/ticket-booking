@@ -3,10 +3,13 @@ import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.use(helmet({contentSecurityPolicy:false})); //content Securitypolicy fix UI because CSP on swagger
+  app.enableCors();
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist:true,

@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { OrdersService } from './orders.service.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
+import { Throttle } from '@nestjs/throttler';
 
 
 @ApiTags("Orders")
@@ -13,6 +14,7 @@ import { CreateOrderDto } from './dto/create-order.dto.js';
 export class OrdersController {
     constructor(private readonly ordersService:OrdersService){}
 
+    @Throttle({default:{limit:5,ttl:60000}})
     @Post()
     @ApiOperation({summary:"Order ticket(hold ticket in 15 minuts)"})
     create(@CurrentUser("sub") userId:string,@Body() dto:CreateOrderDto){
