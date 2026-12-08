@@ -123,7 +123,7 @@ export class OrdersService {
         );
 
         for(const eventId of affectedEventIds){
-            await this.redis.del(`event:detail:${eventId}`);
+            await this.redis.del(`events:detail:${eventId}`);
         }
         await this.ordersQueue.add("expire-order",
             {orderId:order.id},

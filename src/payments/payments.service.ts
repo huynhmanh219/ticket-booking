@@ -119,7 +119,7 @@ export class PaymentsService {
         }
         if(result.failed){
             for (const eventId of result.affectedEventIds) {
-                await this.redis.del(`event:detail:${eventId}`);
+                await this.redis.del(`events:detail:${eventId}`);
             }
             return {message:`Payment failed, this order was canceled and refund money`};
         }

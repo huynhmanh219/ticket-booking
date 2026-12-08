@@ -73,6 +73,7 @@ export class EventsService {
             throw new NotFoundException("Not found this event");
         }
         await this.redis.set(cache_key,JSON.stringify(event),'EX',60);
+        return event;
     }
 
     async create(dto:CreateEventDto){
