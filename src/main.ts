@@ -4,9 +4,11 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
+import { Logger } from 'nestjs-pino';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule,{bufferLogs:true});
+  app.useLogger(app.get(Logger));
 
   app.use(helmet({contentSecurityPolicy:false})); //content Securitypolicy fix UI because CSP on swagger
   app.enableCors();

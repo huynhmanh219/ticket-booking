@@ -12,7 +12,7 @@ import { PaymentsModule } from './payments/payments.module.js';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { HealthModule } from './health/health.module.js';
-
+import {LoggerModule} from "nestjs-pino";
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -40,7 +40,15 @@ import { HealthModule } from './health/health.module.js';
         skipIf:()=> process.env.NODE_ENV === "test"
       }
     ]),
-    HealthModule
+    HealthModule,
+    LoggerModule.forRoot({
+      pinoHttp:{
+        transport:
+          process.env.NODE_ENV !== 'production' 
+          ? {target:'pino-pretty',options:{singleLine:true}}
+          : undefined
+      }
+    })
   ],
   controllers: [AppController],
   providers: [
