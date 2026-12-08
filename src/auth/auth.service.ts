@@ -76,7 +76,7 @@ export class AuthService {
 
     async refreshTokens(refreshToken:string){
         try {
-            const payload = await this.jwtService.verify<{
+            const payload = await this.jwtService.verifyAsync<{
                 sub:string;
                 email:string;
                 role:string;

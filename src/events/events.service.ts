@@ -5,8 +5,6 @@ import { UpdateEventDto } from './dto/update-event.dto.js';
 import { RedisService } from '../redis/redis.service.js';
 import { QueryEventsDto } from './dto/query-events.dto.js';
 import { EventStatus, Prisma } from '@prisma/client';
-import { title } from 'process';
-import { contains } from 'class-validator';
 
 @Injectable()
 export class EventsService {
@@ -117,7 +115,11 @@ export class EventsService {
       return this.prisma.event.update({
         where:{id:id},
         data:{
-            ...dto,
+            // ...dto,
+            title:dto.title,
+            description:dto.description,
+            location:dto.location,
+            status:dto.status,
             ...(dto.eventDate && {eventDate: new Date(dto.eventDate)}),
             ...(dto.saleStartAt && { saleStartAt: new Date(dto.saleStartAt) }),
              ...(dto.saleEndAt && { saleEndAt: new Date(dto.saleEndAt) }),

@@ -7,7 +7,6 @@ import { Queue } from 'bullmq';
 import { PaymentWebhookDto } from './dto/payment-webhook.dto.js';
 import { OrderStatus } from '@prisma/client';
 import { randomUUID } from 'crypto';
-import { emit } from 'process';
 
 @Injectable()
 export class PaymentsService {
