@@ -124,7 +124,7 @@ export class EventsService {
             ...(dto.saleStartAt && { saleStartAt: new Date(dto.saleStartAt) }),
              ...(dto.saleEndAt && { saleEndAt: new Date(dto.saleEndAt) }),
             
-        },
+        }, 
         include: {
         ticketTiers: true,
       },
