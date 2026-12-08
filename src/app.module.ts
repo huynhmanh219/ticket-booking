@@ -11,6 +11,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { PaymentsModule } from './payments/payments.module.js';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { HealthModule } from './health/health.module.js';
 
 @Module({
   imports: [
@@ -38,7 +39,8 @@ import { APP_GUARD } from '@nestjs/core';
         limit:60, // default max 60 request / minute for each ip
         skipIf:()=> process.env.NODE_ENV === "test"
       }
-    ])
+    ]),
+    HealthModule
   ],
   controllers: [AppController],
   providers: [
