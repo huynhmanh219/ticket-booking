@@ -4,6 +4,7 @@ import { Job } from "bullmq";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { RedisService } from "../../redis/redis.service.js";
 import { OrderStatus } from "@prisma/client";
+import { EventsGateway } from "../../realtime/events.gateway.js";
 
 
 @Processor("orders")
@@ -12,7 +13,8 @@ export class OrderExpirationProcessor extends WorkerHost{
 
     constructor (
         private prisma:PrismaService,
-        private redis: RedisService
+        private redis: RedisService,
+        private eventGateway : EventsGateway
     ){
         super();
     }
@@ -58,6 +60,11 @@ export class OrderExpirationProcessor extends WorkerHost{
         });
         for (const eventId of affectedEventIds) {
             await this.redis.del(`event:detail:${eventId}`);
+            const tiers = await this.prisma.ticketTier.findMany({
+                where:{id:eventId},
+                select:{id:true,availableQuantity:true}
+            })
+            this.eventGateway.emitStockUpdate(eventId,tiers);
         }
         if(affectedEventIds.length > 0){
             this.logger.warn(`Order have ${orderId} is Inexpired -> Canceled and refund ticket`);

@@ -13,6 +13,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { HealthModule } from './health/health.module.js';
 import {LoggerModule} from "nestjs-pino";
+import { RealtimeModule } from './realtime/realtime.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -48,7 +49,8 @@ import {LoggerModule} from "nestjs-pino";
           ? {target:'pino-pretty',options:{singleLine:true}}
           : undefined
       }
-    })
+    }),
+    RealtimeModule
   ],
   controllers: [AppController],
   providers: [

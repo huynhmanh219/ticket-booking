@@ -7,6 +7,9 @@ import { Queue } from 'bullmq';
 import { PaymentWebhookDto } from './dto/payment-webhook.dto.js';
 import { OrderStatus } from '@prisma/client';
 import { randomUUID } from 'crypto';
+import { Inject } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+
 
 @Injectable()
 export class PaymentsService {
@@ -15,7 +18,8 @@ export class PaymentsService {
         private redis: RedisService,
         private configService:ConfigService,
         @InjectQueue("notifications") private notificationsQueue: Queue,
-        @InjectQueue("orders") private ordersQueue:Queue
+        @InjectQueue("orders") private ordersQueue:Queue,
+        @Inject('NOTIFICATION_SERVICE') private notificationClient:ClientProxy
     ){}
 
     async handleWebhook(secret:string | undefined, dto:PaymentWebhookDto){
@@ -130,6 +134,11 @@ export class PaymentsService {
             orderId:dto.orderId,
             ticketCode:result.ticketCodes
         });
+        this.notificationClient.emit('order.paid',{
+            email:result.userEmail,
+            orderId:dto.orderId,
+            ticketCodes:result.ticketCodes
+        })
         return {
             message:"Payment is sucessfull, ticket was released",
             ticketCodes:result.ticketCodes

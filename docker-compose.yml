@@ -54,6 +54,16 @@ services:
       JWT_REFRESH_EXPIRES_IN: 7d
       PAYMENT_WEBHOOK_SECRET: webhook_secret
 
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: ticket_booking_rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672" #port communicate with nestjs
+      - "15672:15672"  #Web UI management rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest  
 
 volumes:
   pgdata:

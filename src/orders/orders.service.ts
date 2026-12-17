@@ -5,6 +5,7 @@ import { RedisService } from '../redis/redis.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import { EventsGateway } from '../realtime/events.gateway.js';
 
 interface LockedTierRow{
     id:string;
@@ -21,7 +22,8 @@ export class OrdersService {
     constructor(
         private prisma:PrismaService,
         private redis:RedisService,
-        @InjectQueue('orders') private ordersQueue:Queue
+        @InjectQueue('orders') private ordersQueue:Queue,
+        private eventGateway: EventsGateway
     ){}
 
     async createOrder(userId:string,dto:CreateOrderDto){
@@ -124,6 +126,11 @@ export class OrdersService {
 
         for(const eventId of affectedEventIds){
             await this.redis.del(`events:detail:${eventId}`);
+            const tiers = await this.prisma.ticketTier.findMany({
+                where:{eventId},
+                select:{id:true,availableQuantity:true}
+            });
+            this.eventGateway.emitStockUpdate(eventId,tiers);
         }
         await this.ordersQueue.add("expire-order",
             {orderId:order.id},
